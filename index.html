@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>7PM Focus Space</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: #0a0f14;
+  color: #eaeaea;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ---------- RAIN ---------- */
+.rain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.drop {
+  position: absolute;
+  width: 1px;
+  height: 60px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.25));
+  animation: fall linear infinite;
+  opacity: 0.4;
+}
+
+@keyframes fall {
+  from { transform: translateY(-80px); }
+  to { transform: translateY(110vh); }
+}
+
+/* ---------- MAIN ---------- */
+.container {
+  position: relative;
+  z-index: 2;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+
+h1 {
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+
+#status {
+  margin-top: 10px;
+  font-size: 1.2rem;
+}
+
+#status.break {
+  color: #4caf50;
+}
+
+#clock {
+  margin-top: 6px;
+  opacity: 0.75;
+}
+
+#people {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  opacity: 0.65;
+}
+
+#quote {
+  margin-top: 28px;
+  font-size: 1.15rem;
+  font-style: italic;
+  max-width: 600px;
+  line-height: 1.6;
+  opacity: 0.9;
+}
+
+/* ---------- LOVE TOGGLE ---------- */
+.love {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  z-index: 3;
+  opacity: 0.8;
+}
+
+.heart {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #2a2a2a;
+  transition: background 0.3s;
+}
+
+.heart.on {
+  background: #2ecc71;
+}
+
+/* ---------- LIVE STATUS ---------- */
+.live-status {
+  position: fixed;
+  top: 16px;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  opacity: 0.8;
+  z-index: 3;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2ecc71;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 0.3; }
+  50% { opacity: 1; }
+  100% { opacity: 0.3; }
+}
+
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0f14">
+
+</head>
+
+<body>
+
+  <!-- LIVE STATUS -->
+<div class="live-status">
+  <span class="live-dot"></span>
+  <span id="liveText">243 studying now</span>
+</div>
+
+
+
+<!-- RAIN -->
+<div class="rain" id="rain"></div>
+
+<!-- CONTENT -->
+<div class="container">
+  <div>
+    <div id="status">Waiting for 7:00 PM</div>
+    <div id="clock"></div>
+    <div id="people"></div>
+    <div id="quote"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- RAIN CREATION ---------- */
+const rain = document.getElementById("rain");
+for (let i = 0; i < 120; i++) {
+  const drop = document.createElement("div");
+  drop.className = "drop";
+  drop.style.left = Math.random() * 100 + "vw";
+  drop.style.animationDuration = 3 + Math.random() * 4 + "s";
+  drop.style.animationDelay = Math.random() * 5 + "s";
+  rain.appendChild(drop);
+}
+
+/* ---------- LOVE TOGGLE ---------- */
+const heart = document.getElementById("heart");
+document.getElementById("loveToggle").onclick = () => {
+  heart.classList.toggle("on");
+};
+
+/* ---------- DATA ---------- */
+const quotes = [
+  "Slow down. You are exactly where you need to be.",
+  "Focus is gentle attention, not force.",
+  "Silence teaches what noise cannot.",
+  "Depth over speed. Always.",
+  "Be here. That’s enough."
+];
+
+let people = Math.floor(Math.random() * 30) + 120;
+
+/* ---------- CLOCK ---------- */
+function updateClock() {
+  const now = new Date();
+  document.getElementById("clock").textContent =
+    now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+/* ---------- PEOPLE ---------- */
+function updatePeople() {
+  const change = Math.floor(Math.random() * 5) - 2;
+  people += change;
+  if (people < 80) people = 80;
+  if (people > 1000) people = 1000;
+  document.getElementById("people").textContent =
+  
+}
+
+/* ---------- SESSION ---------- */
+function updateSession() {
+  const now = new Date();
+  const start = new Date();
+  start.setHours(19, 0, 0, 0); // 7 PM
+
+  const status = document.getElementById("status");
+  const quote = document.getElementById("quote");
+
+  if (now < start) {
+    status.textContent = "Waiting for 7:00 PM Focus Time";
+    status.className = "";
+    quote.textContent = "";
+    return;
+  }
+
+  const mins = Math.floor((now - start) / 60000);
+  const cycle = mins % 60;
+
+  if (cycle < 50) {
+    status.textContent = "🔕 Focus Time";
+    status.className = "";
+    quote.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+  } else {
+    status.textContent = "☕ Break Time";
+    status.className = "break";
+    quote.textContent = "Rest your eyes. Let the rain pass.";
+  }
+}
+
+/* ---------- RUN ---------- */
+updateClock();
+updatePeople();
+updateSession();
+
+setInterval(updateClock, 1000);
+setInterval(updatePeople, 120000);
+setInterval(updateSession, 30000);
+</script>
+<script>
+const liveTexts = [
+  "studying now",
+  "in deep focus",
+  "working quietly",
+  "reading peacefully",
+  "learning silently",
+  "learning together"
+];
+
+let liveCount = Math.floor(Math.random() * 200) + 120;
+
+function updateLiveStatus() {
+  const change = Math.floor(Math.random() * 5) - 2;
+  liveCount += change;
+
+  if (liveCount < 80) liveCount = 80;
+  if (liveCount > 1000) liveCount = 1000;
+
+  const text = liveTexts[Math.floor(Math.random() * liveTexts.length)];
+  document.getElementById("liveText").textContent =
+    `${liveCount} ${text}`;
+}
+
+// subtle ON/OFF like presence
+setInterval(() => {
+  document.querySelector(".live-dot").style.visibility =
+    Math.random() > 0.15 ? "visible" : "hidden";
+}, 3000);
+
+updateLiveStatus();
+setInterval(updateLiveStatus, 90000);
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+</script>
+
+</body>
+</html>
